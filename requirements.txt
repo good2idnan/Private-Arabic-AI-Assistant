@@ -1,0 +1,10 @@
+streamlit>=1.30.0
+langchain-chroma
+langchain-ollama
+langchain-community
+langchain-experimental
+sentence-transformers
+PyPDF2
+python-dotenv
+chromadb
+pydantic>=2.0.0
