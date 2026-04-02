@@ -4,11 +4,11 @@ from typing import List, Dict, Any, Optional
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain.chains import create_history_aware_retriever
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains import create_history_aware_retriever
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_community.retrievers import BM25Retriever
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_experimental.text_splitter import SemanticChunker
 from sentence_transformers import CrossEncoder
 
@@ -90,20 +90,34 @@ class RAGEngine:
         if not self.qa_chain:
             return "Please upload documents first to start the engine."
             
+        # 0. Greeting Detection (Bypass RAG for speed)
+        greetings = ["hello", "hi", "hey", "مرحباً", "اهلا", "السلام عليكم", "صباح الخير", "مساء الخير"]
+        if any(greet in query.lower() for greet in greetings):
+            logger.info("Greeting detected. Bypassing RAG...")
+            response = self.llm.invoke(history + [HumanMessage(content=query)])
+            return response.content if hasattr(response, 'content') else str(response)
+
         # 1. Hybrid Retrieval
+        logger.info(f"Searching for: {query}")
         initial_docs = self.history_retriever.invoke({"input": query, "chat_history": history})
         
         # 2. Multilingual Re-ranking (Cross-Encoder)
-        pairs = [[query, doc.page_content] for doc in initial_docs]
-        scores = self.reranker.predict(pairs)
-        reranked = sorted(zip(initial_docs, scores), key=lambda x: x[1], reverse=True)[:3]
-        top_docs = [doc for doc, score in reranked]
-        
+        if initial_docs:
+            logger.info(f"Re-ranking {len(initial_docs)} documents...")
+            pairs = [[query, doc.page_content] for doc in initial_docs]
+            scores = self.reranker.predict(pairs)
+            reranked = sorted(zip(initial_docs, scores), key=lambda x: x[1], reverse=True)[:3]
+            top_docs = [doc for doc, score in reranked]
+        else:
+            top_docs = []
+            
         # 3. Final Generation
+        logger.info("Generating final answer...")
         response = self.qa_chain.invoke({
             "input": query,
             "chat_history": history,
             "context": top_docs
         })
         
-        return response
+        # Ensure return is a string (create_stuff_documents_chain returns string/dict)
+        return response if isinstance(response, str) else response.get("output_text", str(response))

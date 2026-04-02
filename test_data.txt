@@ -1,0 +1,9 @@
+RAG Mastery Hub: Technical Overview
+-----------------------------------
+This repository contains 14 advanced RAG techniques, ranging from Semantic Chunking to GraphRAG.
+The key takeaway is that hybrid retrieval (Vector + BM25) significantly improves search accuracy.
+
+ملخص فني لمركز إتقان RAG
+--------------------------
+يحتوي هذا المستودع على 14 تقنية RAG متقدمة، تتراوح من التقسيم الدلالي إلى GraphRAG.
+الخلاصة الرئيسية هي أن الاسترجاع الهجين (Vector + BM25) يحسن دقة البحث بشكل كبير.

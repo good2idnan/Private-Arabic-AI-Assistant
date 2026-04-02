@@ -1,3 +1,4 @@
+langchain
 streamlit>=1.30.0
 langchain-chroma
 langchain-ollama
@@ -8,3 +9,4 @@ PyPDF2
 python-dotenv
 chromadb
 pydantic>=2.0.0
+rank_bm25
